@@ -41,6 +41,18 @@ def main() -> int:
     with open(output_path, "w", encoding="utf-8", newline="\n") as handle:
         handle.write(ADVICE + "\n")
 
+    # Verify what was written: read it back and confirm it is byte-identical
+    # to the advice line (plus the single trailing newline), so a silent
+    # write failure or encoding surprise can never ship a wrong entry.
+    with open(output_path, "r", encoding="utf-8", newline="\n") as handle:
+        written = handle.read()
+    if written != ADVICE + "\n":
+        print("error: entry.txt does not match the advice line", file=sys.stderr)
+        return 1
+    if not 1 <= len(written.rstrip("\n")) <= 120:
+        print("error: verified entry length out of range", file=sys.stderr)
+        return 1
+
     print("Wrote %d characters to %s" % (len(ADVICE), output_path))
     return 0
 
